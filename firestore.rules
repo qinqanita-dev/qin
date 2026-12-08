@@ -1,0 +1,394 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'qin.qanita@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validation Blueprints
+    function isValidProfile(profile) {
+      return profile is map
+        && profile.keys().hasAll([
+          'headerMode',
+          'brandLogoUrl',
+          'brandPrimary',
+          'brandSecondary',
+          'subtitle',
+          'tagline',
+          'avatarUrl',
+          'hotelAddress',
+          'hotelPhone',
+          'hotelEmail'
+        ])
+        && profile.keys().hasOnly([
+          'headerMode',
+          'brandLogoUrl',
+          'brandPrimary',
+          'brandSecondary',
+          'subtitle',
+          'tagline',
+          'avatarUrl',
+          'hotelAddress',
+          'hotelPhone',
+          'hotelEmail'
+        ])
+        && profile.headerMode in ['text', 'image']
+        && profile.brandLogoUrl is string && profile.brandLogoUrl.size() <= 2048
+        && profile.brandPrimary is string && profile.brandPrimary.size() <= 80
+        && profile.brandSecondary is string && profile.brandSecondary.size() <= 80
+        && profile.subtitle is string && profile.subtitle.size() <= 160
+        && profile.tagline is string && profile.tagline.size() <= 300
+        && profile.avatarUrl is string && profile.avatarUrl.size() <= 2048
+        && profile.hotelAddress is string && profile.hotelAddress.size() <= 280
+        && profile.hotelPhone is string && profile.hotelPhone.size() <= 80
+        && profile.hotelEmail is string && profile.hotelEmail.size() <= 160;
+    }
+
+    function isValidBackground(bg) {
+      return bg is map
+        && bg.keys().hasAll(['mode', 'imageUrl', 'videoUrl', 'blurAmount', 'overlayOpacity'])
+        && bg.keys().hasOnly(['mode', 'imageUrl', 'videoUrl', 'blurAmount', 'overlayOpacity'])
+        && bg.mode in ['image', 'video']
+        && bg.imageUrl is string && bg.imageUrl.size() <= 2048
+        && bg.videoUrl is string && bg.videoUrl.size() <= 2048
+        && bg.blurAmount is number && bg.blurAmount >= 0 && bg.blurAmount <= 24
+        && bg.overlayOpacity is number && bg.overlayOpacity >= 10 && bg.overlayOpacity <= 85;
+    }
+
+    function isValidSectionsList(sections) {
+      return sections is list
+        && sections.size() <= 30
+        && (
+          sections.size() == 0 || (
+            sections[0] is map
+            && sections[0].id is string && sections[0].id.size() >= 1 && sections[0].id.size() <= 128
+            && sections[0].title is string && sections[0].title.size() <= 100
+            && sections[0].order is number
+          )
+        );
+    }
+
+    function isValidLinksList(links) {
+      return links is list
+        && links.size() <= 100
+        && (
+          links.size() == 0 || (
+            links[0] is map
+            && links[0].id is string && links[0].id.size() >= 1 && links[0].id.size() <= 128
+            && links[0].sectionId is string && links[0].sectionId.size() >= 1 && links[0].sectionId.size() <= 128
+            && links[0].title is string && links[0].title.size() <= 160
+            && links[0].url is string && links[0].url.size() <= 2048
+          )
+        );
+    }
+
+    function isValidSocialLinksList(socialLinks) {
+      return socialLinks is list
+        && socialLinks.size() <= 30
+        && (
+          socialLinks.size() == 0 || (
+            socialLinks[0] is map
+            && socialLinks[0].id is string && socialLinks[0].id.size() >= 1 && socialLinks[0].id.size() <= 128
+            && socialLinks[0].label is string && socialLinks[0].label.size() <= 80
+            && socialLinks[0].url is string && socialLinks[0].url.size() <= 2048
+          )
+        );
+    }
+
+    function isValidHubConfig(data) {
+      return data is map
+        && data.keys().hasAll([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'createdByUid',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'createdByUid',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidProfile(data.profile)
+        && isValidBackground(data.background)
+        && isValidSectionsList(data.sections)
+        && isValidLinksList(data.links)
+        && isValidSocialLinksList(data.socialLinks)
+        && isValidId(data.createdByUid)
+        && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data, mediaId) {
+      return data is map
+        && data.keys().hasAll([
+          'id',
+          'name',
+          'kind',
+          'url',
+          'storagePath',
+          'mimeType',
+          'sizeBytes',
+          'target',
+          'ownerUid',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'kind',
+          'url',
+          'storagePath',
+          'mimeType',
+          'sizeBytes',
+          'target',
+          'ownerUid',
+          'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == mediaId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.kind in ['image', 'video']
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 2048
+        && data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100
+        && data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 104857600
+        && data.target is string && data.target.size() >= 1 && data.target.size() <= 80
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, adminId) {
+      return data is map
+        && data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == adminId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['admin']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnalyticsStat(data, statId) {
+      return data is map
+        && data.keys().hasAll(['id', 'kind', 'targetId', 'count', 'lastClickedAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kind', 'targetId', 'count', 'lastClickedAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == statId
+        && data.kind in ['page_view', 'link_click', 'social_click']
+        && data.targetId is string && data.targetId.size() <= 128
+        && data.count is int && data.count >= 0 && data.count <= 100000000
+        && data.lastClickedAt is string && data.lastClickedAt.size() <= 64
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data, subscriberId) {
+      return data is map
+        && data.keys().hasAll(['id', 'email', 'createdAt'])
+        && data.keys().hasOnly(['id', 'email', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == subscriberId
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /hub_config/{configId} (existing rules preserved)
+    match /hub_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'public';
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'public'
+        && isValidHubConfig(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'public'
+        && isValidHubConfig(incoming())
+        && isAdmin()
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Collection: /media_assets/{mediaId} (existing rules preserved)
+    match /media_assets/{mediaId} {
+      allow get: if isVerifiedUser()
+        && isValidId(mediaId)
+        && (isBootstrappedAdmin() || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (isBootstrappedAdmin() || existing().ownerUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isValidMediaAsset(incoming(), mediaId)
+        && incoming().createdAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isValidMediaAsset(incoming(), mediaId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'url',
+          'storagePath',
+          'mimeType',
+          'sizeBytes',
+          'target'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isAdmin();
+    }
+
+    // Collection: /admins/{adminId} (existing rules preserved)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isBootstrappedAdmin());
+      allow list: if false;
+
+      allow create: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == request.time;
+
+      allow update: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+
+      allow delete: if isBootstrappedAdmin()
+        && isValidId(adminId);
+    }
+
+    // Collection: /analytics_stats/{statId}
+    // Public visitors may only initialize a counter at 1 or increment an existing counter by exactly +1.
+    // Reading, resetting, migrating, and deleting analytics require verified admin authentication.
+    match /analytics_stats/{statId} {
+      allow get: if isVerifiedUser() && isValidId(statId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(statId)
+        && isValidAnalyticsStat(incoming(), statId)
+        && incoming().updatedAt == request.time
+        && (
+          incoming().count == 1
+          || (isVerifiedUser() && isAdmin())
+        );
+
+      allow update: if isValidId(statId)
+        && isValidAnalyticsStat(incoming(), statId)
+        && incoming().id == existing().id
+        && incoming().kind == existing().kind
+        && incoming().targetId == existing().targetId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'count',
+          'lastClickedAt',
+          'updatedAt'
+        ])
+        && (
+          incoming().count == existing().count + 1
+          || (isVerifiedUser() && isAdmin())
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(statId) && isAdmin();
+    }
+
+    // Collection: /subscribers/{subscriberId}
+    // Strict PII isolation: visitors may only create a valid email record once;
+    // reading, listing, and deleting subscriber emails require verified admin authentication.
+    match /subscribers/{subscriberId} {
+      allow get: if isVerifiedUser() && isValidId(subscriberId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(subscriberId)
+        && isValidSubscriber(incoming(), subscriberId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() && isValidId(subscriberId) && isAdmin();
+    }
+
+    // Connection validation probe document (/test/connection)
+    match /test/{testId} {
+      allow get: if isValidId(testId) && testId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

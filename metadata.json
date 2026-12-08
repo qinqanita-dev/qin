@@ -1,0 +1,8 @@
+{
+  "name": "Qin Hotel Syariah Banjarbaru",
+  "description": "Affordable Comfort with Islamic Harmony",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

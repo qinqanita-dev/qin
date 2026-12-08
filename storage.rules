@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'qin.qanita@gmail.com';
+    }
+
+    match /hotel-media/{allPaths=**} {
+      // Public visitors can view/stream hotel images and background videos
+      allow read: if true;
+
+      // Only verified hotel admin can upload or delete media (max 85MB, image/video only)
+      allow write: if isVerifiedAdmin()
+        && (
+          request.resource == null
+          || (
+            request.resource.size <= 85 * 1024 * 1024
+            && (
+              request.resource.contentType.matches('image/.*')
+              || request.resource.contentType.matches('video/.*')
+            )
+          )
+        );
+    }
+  }
+}

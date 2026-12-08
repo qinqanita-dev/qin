@@ -1,0 +1,199 @@
+{
+  "profile": {
+    "headerMode": "image",
+    "brandLogoUrl": "/api/media/drive/157M6K2cqluRxewTiG3SrF3OX8XxHR7d5",
+    "brandPrimary": "Qin Hotel",
+    "brandSecondary": "Banjarbaru",
+    "subtitle": "",
+    "tagline": "Affordable Comfort with Islamic Harmony",
+    "avatarUrl": "/api/media/drive/1IOX2g2iFmHi7Hk_v_HXlkXgEwA266yX1",
+    "hotelAddress": "Jl. A. Yani KM 36,8 (Q Mall), Banjarbaru.",
+    "hotelPhone": "+628115736405",
+    "hotelEmail": "info.banjarbaru@qinhotels.com"
+  },
+  "background": {
+    "mode": "video",
+    "imageUrl": "/uploads/media-img-03675de2-dd03-4ba5-a4a2-b98644d27fe4.webp",
+    "videoUrl": "/api/media/drive/1ziHTysdo9SEeepZItKAcw3mYztgc-A7Z",
+    "blurAmount": 6,
+    "overlayOpacity": 38
+  },
+  "sections": [
+    {
+      "id": "sec-about",
+      "title": "About Us",
+      "order": 0
+    },
+    {
+      "id": "sec-promo",
+      "title": "Hotel Promo",
+      "order": 1
+    },
+    {
+      "id": "sec-gallery",
+      "title": "Galeri",
+      "order": 2
+    },
+    {
+      "id": "sec-contact",
+      "title": "Keep in Touch",
+      "order": 3
+    }
+  ],
+  "links": [
+    {
+      "id": "link-company-profile",
+      "sectionId": "sec-about",
+      "title": "Company Profile",
+      "url": "https://qininfo.com/flipbook/hotel-profile-qin-hotel-syariah-banjarbaru/",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0
+    },
+    {
+      "id": "link-wedding-package",
+      "sectionId": "sec-promo",
+      "title": "Wedding Package",
+      "url": "#wedding-package",
+      "thumbnailUrl": "",
+      "description": "Pilih paket pernikahan yang sesuai dengan kebutuhan Anda:",
+      "subLinks": [
+        {
+          "id": "sub-wedding-all-in",
+          "title": "Wedding Package \"ALL IN\"",
+          "url": "https://qininfo.com/8845-2/"
+        },
+        {
+          "id": "sub-wedding-standard",
+          "title": "Wedding Package \"Standard\"",
+          "url": "https://qininfo.com/wedding-package/"
+        }
+      ],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0
+    },
+    {
+      "id": "link-room",
+      "sectionId": "sec-gallery",
+      "title": "Room",
+      "url": "https://qininfo.com/qin-room-view/",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0
+    },
+    {
+      "id": "link-contact-whatsapp",
+      "sectionId": "sec-contact",
+      "title": "Contact Us Via WhatsApp",
+      "url": "https://bit.ly/ReservasiSosmedQinHotel",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0
+    },
+    {
+      "id": "link-mx5srld1",
+      "sectionId": "sec-uncategorized",
+      "title": "Book Now!",
+      "url": "https://grandqin.pesan.io/hotels/rooms/search-rooms?cityId=5cec5c5e078b9b001714edfa&checkin=2026-12-07&checkout=2026-12-08",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0
+    },
+    {
+      "id": "link-birthday-package",
+      "sectionId": "sec-promo",
+      "title": "Birthday Package",
+      "url": "https://qininfo.com/10093-2/",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 1
+    },
+    {
+      "id": "link-make-your-moment",
+      "sectionId": "sec-promo",
+      "title": "Make Your Moment",
+      "url": "https://qininfo.com/make-your-moment/",
+      "thumbnailUrl": "",
+      "description": "",
+      "subLinks": [],
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 2
+    }
+  ],
+  "socialLinks": [
+    {
+      "id": "soc-whatsapp",
+      "label": "WhatsApp",
+      "url": "https://wa.me/628115736405?text=Assalamualaikum%20admin%2C%20saya%20dari%20sosmed%20Instagram%20%2F%20Tiktok%20Qin%20Hotel%20Banjarbaru%2C%20mau%20pesan%20kamar%2C%20apakah%20ada%20promo%3F",
+      "iconUrl": "",
+      "presetIcon": "whatsapp",
+      "active": true,
+      "clicks": 0,
+      "order": 0
+    },
+    {
+      "id": "soc-website",
+      "label": "Website Resmi",
+      "url": "https://qinhotels.com",
+      "iconUrl": "",
+      "presetIcon": "website",
+      "active": true,
+      "clicks": 0,
+      "order": 1
+    },
+    {
+      "id": "soc-tiktok",
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@qinhotelbanjarbaru",
+      "iconUrl": "",
+      "presetIcon": "tiktok",
+      "active": true,
+      "clicks": 0,
+      "order": 2
+    },
+    {
+      "id": "soc-facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/profile.php?id=61576891210901",
+      "iconUrl": "",
+      "presetIcon": "facebook",
+      "active": true,
+      "clicks": 0,
+      "order": 3
+    },
+    {
+      "id": "soc-instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/qinhotelbanjarbaru/",
+      "iconUrl": "",
+      "presetIcon": "instagram",
+      "active": true,
+      "clicks": 0,
+      "order": 4
+    }
+  ]
+}

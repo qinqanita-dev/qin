@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "HubConfig": {
+      "title": "HubConfig",
+      "description": "Public hotel Linktree hub configuration including profile, background media URLs, sections, menu links, and social logos.",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "description": "Hotel profile details, avatar URL, and brand logo URL."
+        },
+        "background": {
+          "type": "object",
+          "description": "Background display mode, image URL, video URL, blur, and overlay opacity."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Ordered list of menu link categories (max 30)."
+        },
+        "links": {
+          "type": "array",
+          "description": "Ordered list of hotel menu links and thumbnails (max 100)."
+        },
+        "socialLinks": {
+          "type": "array",
+          "description": "Ordered list of bottom social/contact logo items (max 30)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the admin who initialized the hub configuration.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID of the admin who last updated the hub configuration.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when hub config was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when hub config was last updated."
+        }
+      },
+      "required": [
+        "profile",
+        "background",
+        "sections",
+        "links",
+        "socialLinks",
+        "createdByUid",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Catalog of uploaded hotel images and videos stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique media asset identifier matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Original filename of the uploaded image or video.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video"],
+          "description": "Media type category."
+        },
+        "url": {
+          "type": "string",
+          "description": "Persistent HTTPS download URL for the media file.",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Object path inside Firebase Storage bucket.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the media file.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sizeBytes": {
+          "type": "number",
+          "description": "File size in bytes."
+        },
+        "target": {
+          "type": "string",
+          "description": "Target slot where the media was uploaded (avatar, brandLogo, bgImage, bgVideo, etc.).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the admin who uploaded the media asset.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when media asset was recorded."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "url",
+        "storagePath",
+        "mimeType",
+        "sizeBytes",
+        "target",
+        "ownerUid",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin user document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified email address of the admin.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role granted to the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was created."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AnalyticsStat": {
+      "title": "AnalyticsStat",
+      "description": "Aggregated counter document for page views, menu link clicks, and social logo clicks.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Counter document ID (page_views, link_<id>, or social_<id>).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["page_view", "link_click", "social_click"],
+          "description": "Type of analytics counter."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Target link or social ID (empty string for global page_views).",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "count": {
+          "type": "number",
+          "description": "Non-negative total count."
+        },
+        "lastClickedAt": {
+          "type": "string",
+          "description": "ISO timestamp of most recent click (empty string for page_views).",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["id", "kind", "targetId", "count", "lastClickedAt", "updatedAt"]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Email newsletter/promo subscriber record isolated for admin-only reading.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic hashed subscriber ID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Normalized lowercase subscriber email address (PII, admin-read only).",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when email was subscribed."
+        }
+      },
+      "required": ["id", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/hub_config/{configId}": {
+      "schema": { "$ref": "#/entities/HubConfig" },
+      "description": "Stores the public hotel Linktree configuration at /hub_config/public."
+    },
+    "/media_assets/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Stores persistent metadata and Google Drive proxy URLs for uploaded hotel images and videos."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Stores authorized admin records keyed by UID."
+    },
+    "/analytics_stats/{statId}": {
+      "schema": { "$ref": "#/entities/AnalyticsStat" },
+      "description": "Stores aggregated page view and link/social click counters."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Stores promo email subscribers (public create-once, admin-only read/delete)."
+    }
+  }
+}
